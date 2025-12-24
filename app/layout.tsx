@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { Navigation } from "@/components/Navigation";
+
+const inter = Inter({ subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: "AI Performance Hub by Lotuuu",
+  description: "Dynamic, live, daily-updated LLM benchmarking platform providing transparent, authoritative performance comparisons across models.",
+  keywords: ["LLM", "benchmarking", "AI", "performance", "evaluation", "comparison"],
+  icons: {
+    icon: '/icon.png',
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.className}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <div className="min-h-screen flex flex-col">
+            <Navigation />
+            <main className="flex-1">
+              {children}
+            </main>
+            <footer className="border-t border-border mt-auto">
+              <div className="container mx-auto px-4 py-6 text-center text-sm text-secondary">
+                <p>AI Performance Hub by Lotuuu — Transparent, authoritative LLM benchmarking</p>
+                <p className="mt-1 text-xs">Data updates daily. All methodology and limitations documented.</p>
+              </div>
+            </footer>
+          </div>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

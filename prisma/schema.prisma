@@ -1,0 +1,106 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+// Models represent LLMs being benchmarked
+model Model {
+  id          String    @id @default(cuid())
+  name        String    // e.g., "GPT-4"
+  version     String    // e.g., "gpt-4-0613"
+  provider    String    // e.g., "OpenAI"
+  releaseDate DateTime?
+  deprecated  Boolean   @default(false)
+  metadata    Json?     // Additional model information
+  results     Result[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([name, version])
+  @@index([provider])
+  @@index([deprecated])
+}
+
+// BenchmarkRun represents a daily execution cycle
+model BenchmarkRun {
+  id            String    @id @default(cuid())
+  runDate       DateTime  @default(now())
+  status        String    // 'running', 'completed', 'partial', 'failed'
+  dataSource    String    // e.g., "huggingface_leaderboard"
+  sourceVersion String?   // Track source data version
+  errorLog      String?   @db.Text
+  results       Result[]
+  metadata      Json?     // Extensible metadata
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  @@index([runDate])
+  @@index([status])
+  @@index([dataSource])
+}
+
+// Task represents a specific benchmark test
+model Task {
+  id          String   @id @default(cuid())
+  name        String   @unique // e.g., "MMLU"
+  displayName String   // e.g., "Massive Multitask Language Understanding"
+  category    String   // reasoning, coding, language, etc.
+  description String?  @db.Text
+  metrics     String[] // ['accuracy', 'f1']
+  externalId  String?  // Reference to source system
+  active      Boolean  @default(true)
+  results     Result[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([active])
+}
+
+// Result represents an immutable test result
+model Result {
+  id        String       @id @default(cuid())
+  // Foreign keys
+  modelId   String
+  model     Model        @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  taskId    String
+  task      Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  runId     String
+  run       BenchmarkRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  // Results (immutable)
+  scores      Json // { accuracy: 0.95, f1: 0.93 }
+  rawOutput   Json? // Original data from source
+  // Metadata
+  timestamp   DateTime  @default(now())
+  dataSource  String // Audit trail
+  // Never updated after creation (immutability)
+  createdAt DateTime @default(now())
+
+  @@unique([modelId, taskId, runId]) // One result per model-task-run
+  @@index([timestamp])
+  @@index([modelId, taskId])
+  @@index([runId])
+}
+
+// Methodology tracks benchmark definitions over time
+model Methodology {
+  id          String   @id @default(cuid())
+  version     String   @unique
+  description String   @db.Text
+  limitations String   @db.Text // Known gaps
+  coverage    Json // What's covered, what's not
+  published   DateTime @default(now())
+  deprecated  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([deprecated])
+}

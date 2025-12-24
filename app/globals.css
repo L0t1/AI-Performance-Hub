@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light mode - Professional, neutral palette */
+  --background: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --foreground: #1a1a1a;
+  --text-secondary: #6b7280;
+  --accent: #2563eb;
+  --border: #e5e7eb;
+  --chart-1: #2563eb;
+  --chart-2: #7c3aed;
+  --chart-3: #db2777;
+  --chart-4: #ea580c;
+  --chart-5: #16a34a;
+}
+
+.dark {
+  /* Dark mode */
+  --background: #0f172a;
+  --bg-secondary: #1e293b;
+  --foreground: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent: #3b82f6;
+  --border: #334155;
+  --chart-1: #3b82f6;
+  --chart-2: #8b5cf6;
+  --chart-3: #ec4899;
+  --chart-4: #f97316;
+  --chart-5: #22c55e;
+}
+
+@layer base {
+  * {
+    @apply border-gray-200 dark:border-gray-800;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Professional data table styling */
+.data-table {
+  @apply w-full border-collapse;
+}
+
+.data-table th {
+  @apply bg-gray-100 dark:bg-gray-800 px-4 py-2 text-left text-sm font-semibold border-b border-gray-200 dark:border-gray-700;
+}
+
+.data-table td {
+  @apply px-4 py-2 text-sm border-b border-gray-200 dark:border-gray-700;
+}
+
+/* Chart container styling */
+.chart-container {
+  @apply w-full h-full min-h-[300px];
+}
