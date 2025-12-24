@@ -2,8 +2,6 @@
 
 A professional benchmarking platform for Large Language Models (LLMs), featuring real-time performance tracking, historical trends, and side-by-side model comparison.
 
-![Dashboard Preview](https://placehold.co/800x400?text=AI+Performance+Hub+Dashboard)
-
 ## Features
 
 - **📊 Interactive Dashboard**: Real-time overview of top-performing models (GPT-4o, Llama 3.1, Claude 3.5, etc.).
